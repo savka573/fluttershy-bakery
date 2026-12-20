@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Понивилль: Кондитерская Флаттершай</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
@@ -19,8 +19,10 @@
       --butter: #FFD56B;
       --shadow: 0 14px 30px rgba(74, 45, 59, 0.14);
       --radius: 22px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
       margin: 0; min-height: 100%;
       font-family: "Trebuchet MS", "Segoe UI", system-ui, -apple-system, sans-serif;
@@ -30,27 +32,57 @@
         radial-gradient(circle at 86% 18%, rgba(255, 168, 212, 0.55), transparent 40%),
         linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bot) 100%);
       overflow-x: hidden;
+      overscroll-behavior: none;
     }
-    .app { max-width: 1220px; margin: 0 auto; padding: 14px 16px 36px; }
+    .app {
+      max-width: 1220px; margin: 0 auto;
+      padding: calc(10px + var(--safe-top)) 12px calc(80px + var(--safe-bottom));
+    }
 
+    /* ===== TOPBAR ===== */
     .topbar {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-      gap: 10px; background: var(--panel); backdrop-filter: blur(10px);
-      border: 2px solid #fff; border-radius: var(--radius); padding: 10px 16px;
-      box-shadow: var(--shadow); position: sticky; top: 10px; z-index: 40;
+      display: flex; flex-direction: column; gap: 8px;
+      background: var(--panel); backdrop-filter: blur(10px);
+      border: 2px solid #fff; border-radius: var(--radius);
+      padding: 10px 12px; box-shadow: var(--shadow);
+      position: sticky; top: calc(6px + var(--safe-top)); z-index: 40;
     }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 1.05rem; color: var(--pink-dark); }
-    .nav { display: flex; flex-wrap: wrap; gap: 6px; }
-    .hud { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-    .pill {
+    .topbar-row1 {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 8px;
+      font-weight: 900; font-size: 0.95rem; color: var(--pink-dark);
+      min-width: 0; flex: 1;
+    }
+    .brand span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .user-chip {
       display: inline-flex; align-items: center; gap: 6px;
-      padding: 6px 12px; border-radius: 999px; background: #FFF6FA;
-      border: 2px solid #F6C6DC; font-weight: 800; font-size: 0.9rem;
+      padding: 4px 10px; border-radius: 999px;
+      background: #FFF1C2; border: 1.5px solid #E5A500;
+      font-weight: 800; font-size: 0.78rem; color: #6A4500;
+      max-width: 180px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+    }
+    .hud { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 5px 10px; border-radius: 999px; background: #FFF6FA;
+      border: 2px solid #F6C6DC; font-weight: 800; font-size: 0.82rem;
     }
     .pill.combo { background: #FFF1C2; border-color: #E5A500; color: #6A4500; }
+
+    .nav {
+      display: flex; gap: 6px; overflow-x: auto;
+      scrollbar-width: none; -ms-overflow-style: none;
+      padding-bottom: 2px;
+    }
+    .nav::-webkit-scrollbar { display: none; }
+    .nav button { flex: 0 0 auto; }
+
     button {
       font: inherit; font-weight: 800; border: none; border-radius: 14px;
-      padding: 8px 13px; cursor: pointer;
+      padding: 10px 14px; min-height: 44px; cursor: pointer;
       transition: transform 0.14s ease, box-shadow 0.14s ease, opacity 0.15s ease;
       color: var(--ink); background: #FFF;
       border: 2px solid rgba(74, 45, 59, 0.12);
@@ -67,14 +99,15 @@
     .btn-mint { background: linear-gradient(180deg, #7BE0C3, var(--mint)); color: #16483B; border-color: #369A7D; box-shadow: 0 4px 0 #369A7D; }
     .btn-sky { background: linear-gradient(180deg, #8CCBFF, var(--sky)); color: #133C61; border-color: #3A86C8; box-shadow: 0 4px 0 #3A86C8; }
     .btn-butter { background: linear-gradient(180deg, #FFE48F, var(--butter)); color: #5E4208; border-color: #C79724; box-shadow: 0 4px 0 #C79724; }
-    .btn-sm { padding: 6px 10px; font-size: 0.84rem; border-radius: 12px; }
+    .btn-sm { padding: 7px 11px; min-height: 38px; font-size: 0.82rem; border-radius: 12px; }
+    .icon-only { padding: 8px; min-width: 40px; min-height: 40px; }
 
-    .screen { display: none; margin-top: 14px; animation: fadeIn 0.22s ease; }
+    .screen { display: none; margin-top: 12px; animation: fadeIn 0.22s ease; }
     .screen.active { display: block; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-    .card { background: var(--panel); border: 2px solid #fff; border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); }
+    .card { background: var(--panel); border: 2px solid #fff; border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow); }
 
-    /* Bakery */
+    /* ===== BAKERY ===== */
     .bakery-stage {
       position: relative; border-radius: 20px; overflow: hidden;
       border: 3px solid #fff;
@@ -82,12 +115,12 @@
       background:
         radial-gradient(circle at 50% 10%, rgba(255, 255, 255, 0.85), transparent 55%),
         linear-gradient(180deg, #BEE8FF 0%, #FFF2F8 58%, #F6D8BA 58%, #E4B78B 100%);
-      padding: 14px 14px 0;
+      padding: 12px 12px 0;
     }
     .bg-deco { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
     .bg-window {
-      position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
-      width: 220px; height: 80px;
+      position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+      width: 200px; height: 72px;
       background: linear-gradient(180deg, #C9ECFF, #EAF7FF);
       border: 6px solid #FFF; border-radius: 12px;
       box-shadow: 0 4px 10px rgba(0,0,0,0.08);
@@ -99,35 +132,38 @@
         linear-gradient(180deg, transparent 48%, #FFF 48%, #FFF 52%, transparent 52%);
     }
     .bg-shelf {
-      position: absolute; top: 96px; left: 12px; right: 12px; height: 6px;
+      position: absolute; top: 90px; left: 12px; right: 12px; height: 6px;
       background: linear-gradient(180deg, #C99D72, #A17A55);
       border-radius: 3px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);
     }
     .bg-bfly {
-      position: absolute; font-size: 1.2rem; opacity: 0.6;
+      position: absolute; font-size: 1.1rem; opacity: 0.6;
       animation: bgFly 8s linear infinite;
     }
     @keyframes bgFly {
-      0% { transform: translate(0, 0) rotate(0); }
-      25% { transform: translate(40px, -20px) rotate(10deg); }
-      50% { transform: translate(80px, 0) rotate(0); }
-      75% { transform: translate(40px, 20px) rotate(-10deg); }
-      100% { transform: translate(0, 0) rotate(0); }
+      0% { transform: translate(0,0) rotate(0); }
+      25% { transform: translate(40px,-20px) rotate(10deg); }
+      50% { transform: translate(80px,0) rotate(0); }
+      75% { transform: translate(40px,20px) rotate(-10deg); }
+      100% { transform: translate(0,0) rotate(0); }
     }
 
     .stage-top { display: grid; grid-template-columns: 1fr 1.15fr 1fr; gap: 10px; align-items: end; position: relative; z-index: 2; }
-    @media (max-width: 860px) { .stage-top { grid-template-columns: 1fr; } }
+    @media (max-width: 860px) {
+      .stage-top { grid-template-columns: 1fr 1fr; }
+      .order-card { grid-column: 1 / -1; order: -1; }
+    }
 
     .pony-box { display: flex; flex-direction: column; align-items: center; position: relative; }
     .bubble {
       background: #fff; border: 2px solid #F7B7D4; border-radius: 16px;
-      padding: 7px 11px; font-size: 0.82rem; font-weight: 800;
+      padding: 6px 10px; font-size: 0.76rem; font-weight: 800;
       text-align: center; max-width: 250px; box-shadow: 0 6px 14px rgba(74, 45, 59, 0.12);
       margin-bottom: 6px; cursor: pointer; transition: transform 0.15s;
     }
     .bubble.pop { transform: scale(1.08); }
     .pony-svg-wrap {
-      width: 196px; height: 168px;
+      width: 170px; height: 145px;
       filter: drop-shadow(0 12px 12px rgba(74, 45, 59, 0.22));
       animation: ponyBob 3.2s ease-in-out infinite;
     }
@@ -138,16 +174,17 @@
       45% { transform: translateY(-16px) scale(1.07); }
       100% { transform: translateY(0) scale(1); }
     }
+    @media (max-width: 860px) { .pony-svg-wrap { width: 130px; height: 112px; } }
 
     .order-card {
       background: rgba(255, 255, 255, 0.94); border: 2.5px solid #F6B9D5;
       border-radius: 18px; padding: 10px 12px;
       box-shadow: 0 8px 18px rgba(74, 45, 59, 0.12);
     }
-    .order-head { display: flex; justify-content: space-between; align-items: center; font-weight: 900; font-size: 0.9rem; margin-bottom: 6px; }
-    .order-mini { width: 120px; height: 82px; margin: 0 auto 6px; }
+    .order-head { display: flex; justify-content: space-between; align-items: center; font-weight: 900; font-size: 0.88rem; margin-bottom: 6px; }
+    .order-mini { width: 110px; height: 76px; margin: 0 auto 6px; }
     .chips { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; }
-    .chip { font-size: 0.74rem; font-weight: 800; padding: 3px 8px; border-radius: 999px; background: #F7EFF4; border: 1.5px solid #DEC8D4; }
+    .chip { font-size: 0.72rem; font-weight: 800; padding: 3px 8px; border-radius: 999px; background: #F7EFF4; border: 1.5px solid #DEC8D4; }
     .chip.ok { background: #D9F7EC; border-color: #46B591; color: #165944; }
 
     .patience-wrap { margin-top: 8px; background: #F7EFF4; border-radius: 999px; height: 12px; overflow: hidden; border: 1.5px solid #DEC8D4; }
@@ -156,13 +193,14 @@
     @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
 
     .belt-wrap {
-      margin-top: 8px; position: relative; height: 158px;
+      margin-top: 8px; position: relative; height: 148px;
       border-radius: 18px 18px 0 0;
       background: linear-gradient(180deg, #5F493E 0%, #3E2E26 100%);
       border-top: 4px solid #C99D72; overflow: hidden; z-index: 2;
     }
+    @media (max-width: 600px) { .belt-wrap { height: 128px; } }
     .belt-surface {
-      position: absolute; left: 0; right: 0; bottom: 0; height: 44px;
+      position: absolute; left: 0; right: 0; bottom: 0; height: 40px;
       background: repeating-linear-gradient(90deg, #483A35 0px, #483A35 28px, #69554E 28px, #69554E 36px);
       border-top: 4px solid #8E766D;
     }
@@ -170,11 +208,12 @@
     @keyframes beltRoll { from { background-position: 0 0; } to { background-position: 64px 0; } }
 
     .tray-carrier {
-      position: absolute; bottom: 24px; left: 12%;
-      width: 174px; height: 126px; transform: translateX(-50%);
+      position: absolute; bottom: 22px; left: 12%;
+      width: 155px; height: 112px; transform: translateX(-50%);
       transition: left 0.48s cubic-bezier(0.32, 1.2, 0.56, 1), opacity 0.25s ease;
       filter: drop-shadow(0 12px 12px rgba(0, 0, 0, 0.35)); z-index: 3;
     }
+    @media (max-width: 600px) { .tray-carrier { width: 125px; height: 92px; } }
     .tray-carrier.delivering { left: 90% !important; }
     .tray-carrier.returning { opacity: 0; transition: none; left: 12% !important; }
     .tray-carrier.shake { animation: shake 0.4s; }
@@ -184,9 +223,9 @@
       75% { transform: translateX(-42%); }
     }
 
-    .station-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
     .controls-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-top: 10px; }
-    .feedback { margin-top: 8px; padding: 8px 12px; border-radius: 12px; background: #FFF7FB; border: 1.5px solid #F3C4DA; font-weight: 800; font-size: 0.88rem; }
+    .station-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+    .feedback { margin-top: 8px; padding: 8px 12px; border-radius: 12px; background: #FFF7FB; border: 1.5px solid #F3C4DA; font-weight: 800; font-size: 0.85rem; }
     .feedback.ok { background: #E3F9F1; border-color: #54C29E; color: #155843; }
     .feedback.err { background: #FFE8EC; border-color: #F07B93; color: #8A1E37; }
     .feedback.flash { animation: flashErr 0.35s; }
@@ -195,37 +234,39 @@
       100% { background: #FFE8EC; }
     }
 
-    .ing-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 10px; margin-top: 12px; }
+    .ing-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(125px, 1fr)); gap: 8px; margin-top: 12px; }
+    @media (max-width: 480px) { .ing-grid { grid-template-columns: repeat(auto-fill, minmax(105px, 1fr)); } }
     .ing-card {
       background: #fff; border: 2px solid #EBD6E1; border-radius: 16px;
-      padding: 10px; text-align: center; cursor: pointer;
+      padding: 8px 6px; text-align: center; cursor: pointer;
       transition: transform 0.14s ease, border-color 0.14s ease;
     }
     .ing-card:hover:not(.locked) { transform: translateY(-2px); border-color: var(--pink); }
     .ing-card.selected { border-color: var(--pink-dark); background: #FFF2F8; box-shadow: 0 0 0 3px rgba(255, 120, 180, 0.25); }
     .ing-card.locked { opacity: 0.62; cursor: not-allowed; background: #F7F4F6; }
     .ing-swatch {
-      width: 34px; height: 34px; border-radius: 50%;
-      margin: 0 auto 6px; display: grid; place-items: center;
-      font-size: 1.15rem; border: 2px solid rgba(74, 45, 59, 0.18);
+      width: 30px; height: 30px; border-radius: 50%;
+      margin: 0 auto 5px; display: grid; place-items: center;
+      font-size: 1rem; border: 2px solid rgba(74, 45, 59, 0.18);
     }
 
-    .catalog-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 12px; margin-top: 12px; }
+    .catalog-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 10px; margin-top: 12px; }
+    @media (max-width: 480px) { .catalog-grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); } }
     .item-card {
       background: #fff; border: 2px solid #EED8E4; border-radius: 18px;
-      padding: 12px; display: flex; flex-direction: column;
-      justify-content: space-between; gap: 8px; text-align: center;
+      padding: 10px; display: flex; flex-direction: column;
+      justify-content: space-between; gap: 6px; text-align: center;
     }
     .item-card.equipped { border-color: var(--mint); background: #F2FCF8; }
-    .item-emoji { font-size: 2rem; }
-    .item-title { font-weight: 900; font-size: 0.94rem; }
-    .item-meta { font-size: 0.8rem; color: var(--muted); font-weight: 700; }
+    .item-emoji { font-size: 1.7rem; }
+    .item-title { font-weight: 900; font-size: 0.85rem; }
+    .item-meta { font-size: 0.74rem; color: var(--muted); font-weight: 700; }
     .lvl-bar { height: 8px; background: #F2E2EB; border-radius: 999px; overflow: hidden; margin: 4px 0 6px; }
     .lvl-bar-inner { height: 100%; background: linear-gradient(90deg, #FFB76B, var(--pink)); }
 
-    .pair-grid { display: grid; grid-template-columns: repeat(4, minmax(72px, 1fr)); gap: 10px; max-width: 520px; margin: 14px auto 0; }
+    .pair-grid { display: grid; grid-template-columns: repeat(4, minmax(60px, 1fr)); gap: 8px; max-width: 440px; margin: 14px auto 0; }
     .pair-card {
-      aspect-ratio: 1; border-radius: 16px; font-size: 2rem;
+      aspect-ratio: 1; border-radius: 16px; font-size: 1.7rem;
       display: grid; place-items: center;
       background: linear-gradient(180deg, #FF99C8, #E86AA3); color: #fff;
       border: 3px solid #fff; box-shadow: 0 6px 14px rgba(74, 45, 59, 0.16); cursor: pointer;
@@ -240,13 +281,16 @@
     }
 
     .toast {
-      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+      position: fixed; bottom: calc(84px + var(--safe-bottom)); left: 50%; transform: translateX(-50%);
       background: #3B2230; color: #fff; padding: 10px 18px; border-radius: 999px;
-      font-weight: 800; font-size: 0.9rem; opacity: 0; pointer-events: none;
-      transition: opacity 0.2s ease; z-index: 100;
+      font-weight: 800; font-size: 0.88rem; opacity: 0; pointer-events: none;
+      transition: opacity 0.2s ease; z-index: 100; max-width: 90vw; text-align: center;
     }
     .toast.show { opacity: 1; }
     .toast.achievement { background: linear-gradient(90deg, #FFD56B, #FF8EC1); color: #4A2D3B; }
+
+    /* Скрываем встроенную кнопку «Продать» на мобильном, если активна MainButton Telegram */
+    body.tg-mobile #btn-sell { display: none; }
   </style>
 </head>
 <body>
@@ -255,22 +299,27 @@
 
   <div class="app">
     <header class="topbar">
-      <div class="brand">🦋 Понивилль: Кондитерская Флаттершай</div>
-      <nav class="nav">
-        <button class="active" data-screen="bakery" onclick="openScreen('bakery')">Кондитерская</button>
-        <button data-screen="shop" onclick="openScreen('shop')">Магазин</button>
-        <button data-screen="wardrobe" onclick="openScreen('wardrobe')">Гардероб</button>
-        <button data-screen="pairs" onclick="openScreen('pairs')">Найди пару</button>
-        <button data-screen="ach" onclick="openScreen('ach')">Достижения</button>
-      </nav>
-      <div class="hud">
-        <span class="pill">🦋 <span id="hud-butterflies">0</span></span>
-        <span class="pill">🎂 <span id="hud-sold">0</span></span>
-        <span class="pill combo hidden" id="hud-combo" style="display:none;">🔥 ×<span id="hud-combo-val">1</span></span>
-        <button class="btn-sm" id="btn-sound" onclick="toggleSound()">🔊 Звук</button>
-        <button class="btn-sm btn-mint" onclick="shareProgress()">📤</button>
-        <button class="btn-sm btn-mint" onclick="manualSave()">💾</button>
+      <div class="topbar-row1">
+        <div class="brand">🦋 <span>Понивилль: Кондитерская</span></div>
+        <div class="hud">
+          <span class="pill">🦋 <span id="hud-butterflies">0</span></span>
+          <span class="pill">🎂 <span id="hud-sold">0</span></span>
+          <span class="pill combo" id="hud-combo" style="display:none;">🔥 ×<span id="hud-combo-val">1</span></span>
+          <button class="btn-sm icon-only" id="btn-sound" onclick="toggleSound()" title="Звук">🔊</button>
+          <button class="btn-sm icon-only btn-mint" onclick="shareProgress()" title="Поделиться">📤</button>
+        </div>
       </div>
+      <div class="topbar-row1" id="user-row" style="display:none;">
+        <span class="user-chip" id="user-chip">👤 Игрок</span>
+        <button class="btn-sm btn-mint" onclick="manualSave()">💾 Сохранить</button>
+      </div>
+      <nav class="nav">
+        <button class="active" data-screen="bakery" onclick="openScreen('bakery')">🍰 Пекарня</button>
+        <button data-screen="shop" onclick="openScreen('shop')">🛒 Магазин</button>
+        <button data-screen="wardrobe" onclick="openScreen('wardrobe')">👗 Гардероб</button>
+        <button data-screen="pairs" onclick="openScreen('pairs')">🃏 Пары</button>
+        <button data-screen="ach" onclick="openScreen('ach')">🏆 Достижения</button>
+      </nav>
     </header>
 
     <section class="screen active" id="screen-bakery">
@@ -318,8 +367,8 @@
           <div style="display:flex;flex-wrap:wrap;gap:6px;">
             <button class="btn-sm btn-sky" onclick="moveBelt(-1)">◀ Лента</button>
             <button class="btn-sm btn-sky" onclick="moveBelt(1)">Лента ▶</button>
-            <button class="btn-sm btn-butter" onclick="clearTray()">Очистить поднос</button>
-            <button class="btn-sm btn-butter" onclick="repeatOrder()">🔁 Повторить заказ</button>
+            <button class="btn-sm btn-butter" onclick="clearTray()">Очистить</button>
+            <button class="btn-sm btn-butter" onclick="repeatOrder()">🔁 Повтор</button>
           </div>
           <button class="btn-pink" id="btn-sell" onclick="sellCake()">📦 Упаковать и продать</button>
         </div>
@@ -333,7 +382,7 @@
     <section class="screen" id="screen-shop">
       <div class="card">
         <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;">
-          <h2 style="margin:0;">Магазин кондитерской и одежды</h2>
+          <h2 style="margin:0;font-size:1.1rem;">Магазин</h2>
           <div style="display:flex;flex-wrap:wrap;gap:6px;" id="shop-tabs"></div>
         </div>
         <div class="catalog-grid" id="shop-grid"></div>
@@ -342,10 +391,10 @@
 
     <section class="screen" id="screen-wardrobe">
       <div class="card">
-        <div style="display:grid;grid-template-columns:250px 1fr;gap:16px;align-items:start;">
-          <div style="text-align:center;background:#FFF7FB;border-radius:18px;padding:12px;border:2px solid #F4C8DC;">
+        <div id="wardrobe-layout" style="display:grid;grid-template-columns:230px 1fr;gap:14px;align-items:start;">
+          <div style="text-align:center;background:#FFF7FB;border-radius:18px;padding:10px;border:2px solid #F4C8DC;">
             <div class="pony-svg-wrap" id="wardrobe-pony" style="margin:0 auto;"></div>
-            <div style="font-weight:900;margin-top:6px;">Примерка для Флаттершай</div>
+            <div style="font-weight:900;margin-top:4px;font-size:0.9rem;">Примерка для Флаттершай</div>
             <button class="btn-sm" style="margin-top:8px;" onclick="clearOutfit()">Снять всё</button>
           </div>
           <div>
@@ -358,9 +407,9 @@
 
     <section class="screen" id="screen-pairs">
       <div class="card" style="text-align:center;">
-        <h2 style="margin:0 0 6px;">Найди пару</h2>
-        <div class="item-meta">Открывай карточки и зарабатывай Бабочки (🦋) за прохождение поля.</div>
-        <div style="display:flex;gap:10px;justify-content:center;align-items:center;margin-top:10px;">
+        <h2 style="margin:0 0 6px;font-size:1.1rem;">Найди пару</h2>
+        <div class="item-meta">Открывай карточки и зарабатывай 🦋 за прохождение поля.</div>
+        <div style="display:flex;gap:8px;justify-content:center;align-items:center;margin-top:10px;flex-wrap:wrap;">
           <span class="pill">Ходы: <span id="pairs-moves">0</span></span>
           <span class="pill">Награда: +18 🦋</span>
           <button class="btn-sm btn-mint" onclick="initPairs()">Новая игра</button>
@@ -371,7 +420,7 @@
 
     <section class="screen" id="screen-ach">
       <div class="card">
-        <h2 style="margin:0 0 8px;">Достижения</h2>
+        <h2 style="margin:0 0 8px;font-size:1.1rem;">Достижения</h2>
         <div class="catalog-grid" id="ach-grid"></div>
       </div>
     </section>
@@ -380,16 +429,30 @@
 <script>
 // ===== TELEGRAM =====
 const tg = window.Telegram?.WebApp;
+let tgAvailable = false;
+let tgUser = null;
+
 try {
-  if (tg) {
+  if (tg && tg.initDataUnsafe !== undefined) {
+    tgAvailable = true;
     tg.ready(); tg.expand();
     try { tg.setHeaderColor('#FFEAF5'); } catch {}
-    try {
-      const bg = tg.themeParams?.bg_color || '#FFEAF5';
-      document.body.style.background = bg;
-    } catch {}
+    try { tg.setBackgroundColor('#FFEAF5'); } catch {}
+    try { tg.disableVerticalSwipes?.(); } catch {}
+    tgUser = tg.initDataUnsafe?.user || null;
+    if (tgUser) {
+      const row = document.getElementById('user-row');
+      const chip = document.getElementById('user-chip');
+      row.style.display = 'flex';
+      const uname = tgUser.username ? '@' + tgUser.username : (tgUser.first_name || 'Игрок');
+      chip.textContent = '👤 ' + uname;
+    }
+    // Проверяем, мобильный ли это Telegram — скрываем встроенную кнопку продажи
+    if (window.innerWidth <= 900 || (tg.platform && tg.platform !== 'tdesktop' && tg.platform !== 'macos')) {
+      document.body.classList.add('tg-mobile');
+    }
   }
-} catch {}
+} catch (e) { console.warn('TG init', e); }
 
 function haptic(type = 'light') {
   try {
@@ -403,14 +466,57 @@ function haptic(type = 'light') {
   } catch {}
 }
 
+// ===== MAIN BUTTON =====
+function setMainButton(text, onClick, opts = {}) {
+  try {
+    if (!tg?.MainButton) return;
+    tg.MainButton.setText(text);
+    if (opts.color) tg.MainButton.color = opts.color;
+    if (opts.textColor) tg.MainButton.textColor = opts.textColor;
+    if (opts.disabled) tg.MainButton.disable(); else tg.MainButton.enable();
+    if (onClick) {
+      if (tg.MainButton._handler) tg.MainButton.offClick(tg.MainButton._handler);
+      tg.MainButton._handler = onClick;
+      tg.MainButton.onClick(onClick);
+    }
+    tg.MainButton.show();
+  } catch {}
+}
+function hideMainButton() {
+  try { tg?.MainButton?.hide(); } catch {}
+}
+function showMainButton() {
+  try { tg?.MainButton?.show(); } catch {}
+}
+
+// ===== BACK BUTTON =====
+function setupBackButton() {
+  if (!tg?.BackButton) return;
+  try {
+    tg.BackButton.onClick(() => {
+      const active = document.querySelector('.screen.active')?.id;
+      if (active && active !== 'screen-bakery') {
+        openScreen('bakery');
+      } else {
+        tg.close();
+      }
+    });
+  } catch {}
+}
+function updateBackButton(screen) {
+  try {
+    if (!tg?.BackButton) return;
+    if (screen === 'bakery') tg.BackButton.hide();
+    else tg.BackButton.show();
+  } catch {}
+}
+
 // ===== CLOUD STORAGE =====
 const SAVE_KEY = 'pony_bakery_save_v1';
 const tgCloud = tg?.CloudStorage;
 
 function cloudSet(key, value) {
-  try {
-    if (tgCloud?.setItem) tgCloud.setItem(key, value, () => {});
-  } catch {}
+  try { if (tgCloud?.setItem) tgCloud.setItem(key, value, () => {}); } catch {}
 }
 function cloudGet(key) {
   return new Promise(resolve => {
@@ -456,11 +562,7 @@ STATIONS.forEach(st => {
   INGREDIENTS[st.key] = Array.from({length:10}, (_, i) => {
     const tier = i < 3 ? 1 : i < 5 ? 2 : i < 8 ? 3 : 4;
     return {
-      id: `${st.key}_${i}`,
-      name: ING_NAMES[st.key][i],
-      color: ING_COLORS[i],
-      emoji: ING_EMOJIS[st.key][i],
-      tier,
+      id: `${st.key}_${i}`, name: ING_NAMES[st.key][i], color: ING_COLORS[i], emoji: ING_EMOJIS[st.key][i], tier,
       price: i < 3 ? 0 : 12 + (i - 2) * 9
     };
   });
@@ -490,8 +592,7 @@ const CLOTHES = [];
 CLOTH_SLOTS.forEach(slot => {
   CLOTHES_TITLES[slot.key].forEach((name, idx) => {
     CLOTHES.push({
-      id: `${slot.key}_${idx}`, slot: slot.key, name,
-      emoji: CLOTH_EMOJIS[slot.key][idx], price: 25 + idx * 14
+      id: `${slot.key}_${idx}`, slot: slot.key, name, emoji: CLOTH_EMOJIS[slot.key][idx], price: 25 + idx * 14
     });
   });
 });
@@ -511,8 +612,6 @@ const QUOTES = {
   rainbow: ['Спорим, успеешь собрать заказ за пару секунд?','Отличный конвейер!'],
   applejack: ['Аккуратный поднос — залог хороших чаевых.','Ягодная начинка — беспроигрышный вариант.']
 };
-
-// ===== ACHIEVEMENTS =====
 const ACHIEVEMENTS = [
   { id:'first_sale', name:'Первый торт', desc:'Продай первый торт', icon:'🎂', check: s => s.sold >= 1 },
   { id:'ten_sales', name:'Кондитер-стажёр', desc:'Продай 10 тортов', icon:'🎉', check: s => s.sold >= 10 },
@@ -532,19 +631,14 @@ function defaultSave() {
     equip[s.equip] = 1;
   });
   return {
-    butterflies: 40,
-    sold: 0,
+    butterflies: 40, sold: 0,
     ownedIng, equip,
     ownedClothes: [],
     equipped: { hat:null, outfit:null, shoes:null, acc:null, back:null },
-    pairsWins: 0,
-    bestCombo: 0,
-    currentCombo: 0,
-    unlockedAch: [],
-    lastDaily: 0
+    pairsWins: 0, bestCombo: 0, currentCombo: 0,
+    unlockedAch: [], lastDaily: 0
   };
 }
-
 let state = loadSave();
 let activeStation = 'shape';
 let shopTab = 'equip';
@@ -553,18 +647,11 @@ let soundOn = true;
 let audioCtx = null;
 
 let bakery = {
-  stationIdx: 0,
-  customer: PONIES[1],
-  customerOutfit: {},
-  order: null,
-  reward: 10,
-  cake: emptyCake(),
-  packed: false,
-  delivering: false,
-  quoteFlutter: QUOTES.fluttershy[0],
-  quoteCustomer: QUOTES.pinkie[0],
-  patienceLeft: 100,
-  patienceTimer: null
+  stationIdx: 0, customer: PONIES[1], customerOutfit: {},
+  order: null, reward: 10, cake: emptyCake(),
+  packed: false, delivering: false,
+  quoteFlutter: QUOTES.fluttershy[0], quoteCustomer: QUOTES.pinkie[0],
+  patienceLeft: 100, patienceTimer: null
 };
 
 function emptyCake() { return { shape:null, batter:null, cream:null, filling:null, decor:null }; }
@@ -576,7 +663,6 @@ function loadSave() {
     return Object.assign(defaultSave(), JSON.parse(raw));
   } catch { return defaultSave(); }
 }
-
 function persist(showToastMsg = false) {
   try {
     localStorage.setItem(SAVE_KEY, JSON.stringify(state));
@@ -585,18 +671,16 @@ function persist(showToastMsg = false) {
   } catch {}
 }
 
-// пытаемся подтянуть из облака при старте
+// подтягиваем облако при старте
 (async () => {
   const cloudRaw = await cloudGet(SAVE_KEY);
   if (cloudRaw) {
     try {
       const cloudState = JSON.parse(cloudRaw);
-      // берём облако, если там больше продаж (значит, более свежее)
       if ((cloudState.sold||0) > (state.sold||0)) {
         state = Object.assign(defaultSave(), cloudState);
         persist(false);
-        newOrder();
-        renderHud(); renderBakery(); renderShop(); renderWardrobe();
+        newOrder(); renderHud(); renderBakery(); renderShop(); renderWardrobe();
       }
     } catch {}
   }
@@ -609,9 +693,7 @@ function checkDailyBonus() {
   if (!state.lastDaily || now - state.lastDaily >= dayMs) {
     state.lastDaily = now;
     state.butterflies += 30;
-    persist(false);
-    renderHud();
-    spawnButterflies(10);
+    persist(false); renderHud(); spawnButterflies(10);
     showToast('🎁 Ежедневный бонус: +30 🦋', true);
   }
 }
@@ -625,18 +707,8 @@ function shareProgress() {
       tg.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent('https://t.me/') + '&text=' + encodeURIComponent(text));
     } else if (navigator.share) {
       navigator.share({ text });
-    } else {
-      showToast('Результат: ' + text);
-    }
+    } else showToast('Результат: ' + text);
   } catch { showToast('Не удалось поделиться'); }
-}
-
-function resetProgress() {
-  state = defaultSave();
-  persist(false);
-  newOrder();
-  renderHud(); renderBakery(); renderShop(); renderWardrobe();
-  showToast('Прогресс сброшен');
 }
 
 function showToast(msg, isAch = false) {
@@ -650,7 +722,8 @@ function showToast(msg, isAch = false) {
 
 function toggleSound() {
   soundOn = !soundOn;
-  document.getElementById('btn-sound').textContent = soundOn ? '🔊 Звук' : '🔇 Тихо';
+  document.getElementById('btn-sound').textContent = soundOn ? '🔊' : '🔇';
+  haptic('light');
 }
 
 function initAudioOnGesture() {
@@ -669,9 +742,7 @@ function playTone(freq, dur = 0.09) {
     if (audioCtx.state === 'suspended') audioCtx.resume();
     const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
-    osc.type = 'sine';
-    osc.frequency.value = freq;
-    gain.gain.value = 0.06;
+    osc.type = 'sine'; osc.frequency.value = freq; gain.gain.value = 0.06;
     osc.connect(gain); gain.connect(audioCtx.destination);
     osc.start(); osc.stop(audioCtx.currentTime + dur);
   } catch {}
@@ -695,13 +766,29 @@ function openScreen(name) {
   document.getElementById('screen-' + name).classList.add('active');
   document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('active', b.dataset.screen === name));
   haptic('light');
+  updateBackButton(name);
+
+  // MainButton: только на пекарне
   if (name === 'bakery') {
     if (!bakery.order) newOrder();
     renderBakery();
-  } else if (name === 'shop') renderShop();
-  else if (name === 'wardrobe') renderWardrobe();
-  else if (name === 'pairs') { if (!pairsState.cards.length) initPairs(); else renderPairs(); }
-  else if (name === 'ach') renderAch();
+    setupMainButtonForBakery();
+  } else {
+    hideMainButton();
+    if (name === 'shop') renderShop();
+    else if (name === 'wardrobe') renderWardrobe();
+    else if (name === 'pairs') { if (!pairsState.cards.length) initPairs(); else renderPairs(); }
+    else if (name === 'ach') renderAch();
+  }
+}
+
+function setupMainButtonForBakery() {
+  if (!tg?.MainButton) return;
+  const reward = bakery.reward;
+  setMainButton(`📦 Упаковать и продать (+${reward} 🦋)`, () => {
+    haptic('light');
+    sellCake();
+  }, { color: '#FF78B4', textColor: '#FFFFFF', disabled: bakery.delivering });
 }
 
 function renderHud() {
@@ -711,9 +798,7 @@ function renderHud() {
   if (state.currentCombo >= 2) {
     comboEl.style.display = 'inline-flex';
     document.getElementById('hud-combo-val').textContent = state.currentCombo;
-  } else {
-    comboEl.style.display = 'none';
-  }
+  } else comboEl.style.display = 'none';
 }
 
 function getIng(cat, id) { return INGREDIENTS[cat].find(x => x.id === id) || null; }
@@ -724,7 +809,6 @@ function usableIngs(cat) {
   return list.length ? list : [INGREDIENTS[cat][0]];
 }
 function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
-
 function randomOutfit() {
   const out = {};
   CLOTH_SLOTS.forEach(slot => {
@@ -747,7 +831,6 @@ function newOrder() {
     filling: pick(usableIngs('filling')).id,
     decor: pick(usableIngs('decor')).id
   };
-  // фиксируем награду
   const sum = STATIONS.reduce((acc, s) => acc + (getIng(s.key, bakery.order[s.key])?.tier || 1), 0);
   bakery.reward = 6 + sum * 2;
   bakery.cake = emptyCake();
@@ -762,7 +845,7 @@ function newOrder() {
 
 function startPatience() {
   if (bakery.patienceTimer) clearInterval(bakery.patienceTimer);
-  const step = 100 / 60; // 60 секунд
+  const step = 100 / 60;
   bakery.patienceTimer = setInterval(() => {
     if (!document.getElementById('screen-bakery').classList.contains('active')) return;
     if (bakery.delivering || bakery.packed) return;
@@ -775,25 +858,21 @@ function startPatience() {
     updatePatienceBar();
   }, 1000);
 }
-
 function stopPatience() {
   if (bakery.patienceTimer) { clearInterval(bakery.patienceTimer); bakery.patienceTimer = null; }
 }
-
 function updatePatienceBar() {
   const bar = document.getElementById('patience-bar');
   if (!bar) return;
   bar.style.width = Math.max(0, bakery.patienceLeft) + '%';
   bar.classList.toggle('low', bakery.patienceLeft < 25);
 }
-
 function timeoutCustomer() {
   playTone(200, 0.2); haptic('error');
   state.currentCombo = 0;
-  persist(false);
-  renderHud();
+  persist(false); renderHud();
   setFeedback('Клиент не дождался и ушёл 😢 Начинаем с новым гостем.', 'err');
-  setTimeout(() => { newOrder(); renderBakery(); }, 900);
+  setTimeout(() => { newOrder(); renderBakery(); setupMainButtonForBakery(); }, 900);
 }
 
 function cycleQuotes(sound) {
@@ -803,14 +882,8 @@ function cycleQuotes(sound) {
   bakery.quoteCustomer = pick(pool);
   const f = document.getElementById('quote-flutter');
   const c = document.getElementById('quote-customer');
-  if (f) {
-    f.textContent = bakery.quoteFlutter;
-    f.classList.remove('pop'); void f.offsetWidth; f.classList.add('pop');
-  }
-  if (c) {
-    c.textContent = bakery.quoteCustomer;
-    c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop');
-  }
+  if (f) { f.textContent = bakery.quoteFlutter; f.classList.remove('pop'); void f.offsetWidth; f.classList.add('pop'); }
+  if (c) { c.textContent = bakery.quoteCustomer; c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); }
 }
 
 function renderPonySVG(ponyId, equipped = {}) {
@@ -827,8 +900,7 @@ function renderPonySVG(ponyId, equipped = {}) {
     </g>
     <g class="wing-group wing2">
       <path d="M124 108 Q154 92 148 124 Q136 128 124 122 Z" fill="#FFF9E8" stroke="#D9C48A" stroke-width="2"/>
-    </g>
-  ` : '';
+    </g>` : '';
 
   return `
   <svg viewBox="0 0 220 185" width="100%" height="100%">
@@ -878,8 +950,7 @@ function renderCakeSVG(cake, packed = false) {
     <rect x="28" y="28" width="144" height="102" rx="14" fill="rgba(255,255,255,0.45)" stroke="#E86AA3" stroke-width="3.5"/>
     <rect x="93" y="28" width="14" height="102" fill="#FF8EC1" opacity="0.88"/>
     <rect x="28" y="74" width="144" height="12" fill="#FF8EC1" opacity="0.82"/>
-    <text x="100" y="26" text-anchor="middle" font-size="24">🎀</text>
-  ` : '';
+    <text x="100" y="26" text-anchor="middle" font-size="24">🎀</text>` : '';
   return `<svg viewBox="0 0 200 144" width="100%" height="100%">
     <ellipse cx="100" cy="126" rx="76" ry="14" fill="#FFF9F0" stroke="#C79F74" stroke-width="3"/>
     ${layers}${box}
@@ -893,38 +964,28 @@ function moveBelt(dir) {
   activeStation = STATIONS[bakery.stationIdx].key;
   renderBakery();
 }
-
 function clearTray() {
   if (bakery.delivering) return;
   playTone(360, 0.07); haptic('light');
-  bakery.cake = emptyCake();
-  bakery.packed = false;
-  bakery.stationIdx = 0;
-  activeStation = 'shape';
+  bakery.cake = emptyCake(); bakery.packed = false;
+  bakery.stationIdx = 0; activeStation = 'shape';
   setFeedback('Поднос снова пуст — собери торт с нуля.', '');
   renderBakery();
 }
-
 function repeatOrder() {
   if (bakery.delivering || !bakery.order) return;
-  bakery.cake = emptyCake();
-  bakery.packed = false;
-  bakery.stationIdx = 0;
-  activeStation = 'shape';
+  bakery.cake = emptyCake(); bakery.packed = false;
+  bakery.stationIdx = 0; activeStation = 'shape';
   setFeedback('Собираем тот же заказ заново.', '');
   playTone(500, 0.07);
   renderBakery();
 }
-
 function setFeedback(text, cls) {
   const el = document.getElementById('bakery-feedback');
   el.textContent = text;
   el.className = 'feedback' + (cls ? ' ' + cls : '');
-  if (cls === 'err') {
-    el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
-  }
+  if (cls === 'err') { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
 }
-
 function selectIngredient(cat, id) {
   if (bakery.delivering) return;
   const item = getIng(cat, id);
@@ -951,7 +1012,6 @@ function unlockAchievement(ach) {
   playTone(880, 0.15);
   setTimeout(() => playTone(1100, 0.2), 130);
 }
-
 function checkAchievements() {
   ACHIEVEMENTS.forEach(a => { if (!state.unlockedAch.includes(a.id) && a.check(state)) unlockAchievement(a); });
 }
@@ -962,16 +1022,14 @@ function sellCake() {
   if (missing.length) {
     playTone(240, 0.12); haptic('error');
     setFeedback('Сначала добавь все слои на поднос.', 'err');
-    shakeTray();
-    return;
+    shakeTray(); return;
   }
   const wrong = STATIONS.filter(s => bakery.cake[s.key] !== bakery.order[s.key]);
   if (wrong.length) {
     playTone(240, 0.12); haptic('error');
     state.currentCombo = 0; persist(false); renderHud();
     setFeedback('Не совпадает: ' + wrong.map(w => w.label).join(', ') + '. Комбо сброшено.', 'err');
-    shakeTray();
-    return;
+    shakeTray(); return;
   }
 
   state.currentCombo += 1;
@@ -980,16 +1038,14 @@ function sellCake() {
   const reward = bakery.reward * comboMult;
   state.butterflies += reward;
   state.sold += 1;
-  persist(false);
-  renderHud();
-  checkAchievements();
+  persist(false); renderHud(); checkAchievements();
   playTone(780, 0.14); haptic('success');
   spawnButterflies(10);
 
-  bakery.packed = true;
-  bakery.delivering = true;
+  bakery.packed = true; bakery.delivering = true;
   stopPatience();
   renderBakery();
+  try { tg?.MainButton?.disable(); } catch {}
 
   const carrier = document.getElementById('tray-carrier');
   const belt = document.getElementById('belt-surface');
@@ -1005,13 +1061,12 @@ function sellCake() {
     belt.classList.remove('rolling');
     cust.classList.remove('happy');
     newOrder();
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        carrier.classList.remove('returning');
-        renderBakery();
-        setFeedback('Поднос пуст — новый клиент ждёт торт!', '');
-      });
-    });
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      carrier.classList.remove('returning');
+      renderBakery();
+      setupMainButtonForBakery();
+      setFeedback('Поднос пуст — новый клиент ждёт торт!', '');
+    }));
   }, 950);
 }
 
@@ -1038,7 +1093,6 @@ function renderBakery() {
   }).join('');
 
   updatePatienceBar();
-
   const carrier = document.getElementById('tray-carrier');
   carrier.innerHTML = renderCakeSVG(bakery.cake, bakery.packed);
   if (!bakery.delivering) carrier.style.left = (12 + bakery.stationIdx * 17) + '%';
@@ -1062,6 +1116,11 @@ function renderBakery() {
         <div class="item-meta">${!owned ? 'В магазине' : item.tier > eqLv ? `Станок ур. ${item.tier}` : `Ур. ${item.tier}`}</div>
       </div>`;
   }).join('');
+
+  // обновляем MainButton, если мы в Telegram
+  if (document.getElementById('screen-bakery').classList.contains('active')) {
+    setupMainButtonForBakery();
+  }
 }
 
 function renderShop() {
@@ -1147,6 +1206,14 @@ function renderWardrobe() {
   document.getElementById('wardrobe-tabs').innerHTML = CLOTH_SLOTS.map(s => `
     <button class="btn-sm ${wardrobeSlot === s.key ? 'active' : ''}" onclick="wardrobeSlot='${s.key}';renderWardrobe();">${s.label}</button>`).join('');
 
+  // адаптация гардероба под узкий экран
+  const layout = document.getElementById('wardrobe-layout');
+  if (window.innerWidth < 600) {
+    layout.style.gridTemplateColumns = '1fr';
+  } else {
+    layout.style.gridTemplateColumns = '230px 1fr';
+  }
+
   const ownedList = CLOTHES.filter(c => c.slot === wardrobeSlot && state.ownedClothes.includes(c.id));
   const grid = document.getElementById('wardrobe-grid');
   if (!ownedList.length) {
@@ -1196,13 +1263,11 @@ function flipPair(idx) {
   pairsState.open.push(idx);
   renderPairs();
   if (pairsState.open.length === 2) {
-    pairsState.moves += 1;
-    pairsState.lock = true;
+    pairsState.moves += 1; pairsState.lock = true;
     const [a, b] = pairsState.open;
     if (pairsState.cards[a] === pairsState.cards[b]) {
       pairsState.matched.push(a, b);
-      pairsState.open = [];
-      pairsState.lock = false;
+      pairsState.open = []; pairsState.lock = false;
       playTone(760, 0.1); haptic('success');
       renderPairs();
       if (pairsState.matched.length === pairsState.cards.length) {
@@ -1210,7 +1275,7 @@ function flipPair(idx) {
         state.pairsWins = (state.pairsWins || 0) + 1;
         persist(false); renderHud(); checkAchievements();
         spawnButterflies(12);
-        showToast('Победа! +18 🦋 Хочешь ещё? Нажми «Новая игра»', true);
+        showToast('Победа! +18 🦋 Нажми «Новая игра»', true);
       }
     } else {
       setTimeout(() => {
@@ -1236,10 +1301,12 @@ function renderAch() {
 }
 
 // ===== BOOT =====
+setupBackButton();
 newOrder();
 renderHud();
 renderBakery();
 checkAchievements();
+setupMainButtonForBakery();
 
 setInterval(() => {
   if (document.getElementById('screen-bakery').classList.contains('active')) {
@@ -1247,10 +1314,16 @@ setInterval(() => {
   }
 }, 9000);
 
-// на всякий случай обновим экран при возврате
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden && document.getElementById('screen-bakery').classList.contains('active')) {
     renderBakery();
+    setupMainButtonForBakery();
+  }
+});
+
+window.addEventListener('resize', () => {
+  if (document.getElementById('screen-wardrobe').classList.contains('active')) {
+    renderWardrobe();
   }
 });
 </script>
